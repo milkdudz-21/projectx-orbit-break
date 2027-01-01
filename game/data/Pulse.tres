@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+[ext_resource path="res://data/Weapon.gd" type="Script" id="1"]
+[ext_resource path="res://scenes/Bolt.tscn" type="PackedScene" id="2"]
+[resource]
+script = ExtResource("1")
+interval = 0.12
+damage = 8.0
+impulse = 1.5
+reach = 32.0
+projectile = ExtResource("2")

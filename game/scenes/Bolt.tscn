@@ -1,0 +1,13 @@
+[gd_scene format=3]
+[ext_resource path="res://combat/Bolt.gd" type="Script" id="1"]
+[sub_resource type="StandardMaterial3D" id="light"]
+emission_enabled = true
+emission = Color(0,1,1,1)
+emission_energy_multiplier = 4.0
+[sub_resource type="SphereMesh" id="mesh"]
+material = SubResource("light")
+radius = 0.14
+height = 0.28
+[node name="Bolt" type="MeshInstance3D"]
+mesh = SubResource("mesh")
+script = ExtResource("1")

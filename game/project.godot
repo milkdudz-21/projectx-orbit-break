@@ -1,0 +1,9 @@
+config_version=5
+[application]
+config/name="Orbit Break"
+run/main_scene="res://scenes/Range.tscn"
+[autoload]
+Events="*res://core/Events.gd"
+[rendering]
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
