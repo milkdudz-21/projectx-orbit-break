@@ -1,10 +1,14 @@
 # Orbit Break
 
+![Astro and Ren at Sunspore Cay](docs/action.png)
+
+Astro sweeps a cyan energy blade while Ren fires from the shoulder mount. The v0.2.0 vertical slice is a playable combat range on Sunspore Cay.
+
 Open [dashboard.html](dashboard.html) directly in a modern browser. Download the raw file first if you are viewing this on GitHub. All HTML, CSS, JavaScript, illustrations and source listings are inline. No server, build, package installation or account is required.
 
 ![Architecture and code inspector](docs/architecture.png)
 
-The explorer groups source by responsibility. Select a file to inspect its role and copy its contents. Planned paths describe future systems. The embedded listings are snapshots of the game folder.
+The explorer groups source by responsibility. Select a file to inspect its role and copy its contents. Planned paths describe future systems. The original dashboard retains its v0.1.0 source listings and graphics checklist. Use the game directory for current source.
 
 ## Dashboard controls
 
@@ -24,10 +28,21 @@ Import [game/project.godot](game/project.godot) in Godot 4.5.1 with Forward+ sup
 | Toggle automatic cleave | Q |
 | Aim Ren and fire | Move pointer, hold right mouse |
 | Toggle nearest-target aim and fire | E |
+| Zoom | Mouse wheel |
+| Switch between gameplay and close-up | F |
+| Show or hide HUD and reticle | H |
 
 ![Training range](docs/range.png)
 
-The sandbox uses primitive meshes and indestructible physics targets. Floating numbers show damage, with impulses on contact. The cyan pulse and melee use separate resources. Audio hooks are exposed through Events.fx. No sound bank ships with this version.
+The default camera shows both weapon cooldowns and the target ring. The horned creatures are indestructible training targets. They face the player and react to strikes.
+
+![Close-up of the crew](docs/crew.png)
+
+Press F for a closer view and H to hide the interface. Ren blinks and turns independently. Astro’s segmented armor follows the walk and swing cycles.
+
+![Automatic weapons at wider zoom](docs/auto.png)
+
+This wider view shows both automatic attacks enabled. Scroll to change the camera distance. Floating numbers show damage, with impulses on contact. The cyan pulse and melee use separate resources. Audio hooks are exposed through Events.fx. No sound bank ships with this version.
 
 ## Source map
 
@@ -35,19 +50,23 @@ The sandbox uses primitive meshes and indestructible physics targets. Floating n
 |---|---|
 | game/actors | InputRouter, Astro movement, Melee and Ren aim |
 | game/combat | Shooter, Bolt ray sweep and Target impulse handling |
-| game/core | Events autoload and Range scene assembly |
+| game/core | Events bus, Range assembly, Form geometry, Crew animation, Island scenery and Overlay HUD |
 | game/data | Weapon Resource and Cleave and Pulse configurations |
 | game/scenes | Range and Bolt scenes |
-| game/shaders | Toon and Outline spatial shaders |
+| game/shaders | Toon material, outline pass and Cay shore and water shader |
 | docs | Screen captures |
 
 InputRouter emits move, aim, swing and fire in order each physics tick. The actor and weapon components subscribe independently. The muzzle creates Bolt instances. Target reports strikes through Events.fx to Range. The prototype uses direct target scans and instantiation. Pooling, wave scheduling, automatic abilities and the JSON hub remain future game phases. Their dashboard values are design proposals.
 
 ## Forward+ setup
 
-The range creates its lighting in code. Use a perspective camera with a 42° vertical field of view at offset (0,18,14), looking toward the player. Keep the directional key at (−55°,−35°,0°) with shadows enabled. Select 4× MSAA, ACES, SSAO and Glow. Inspect contact shadows and emissive bolts at gameplay zoom.
+Range builds an ACES environment with 4× MSAA, SSAO, bloom and a shadow-casting key at (−53°, −38°, 0°). The default 42° camera looks at a point 0.94 m above the player from offset (0, 12.25, 10.8). The close-up looks at 1.62 m from offset (0, 2.6, 7.15).
 
-Assign Toon.gdshader to a ShaderMaterial and set tint in the inspector. The light function uses two thresholds and shadow attenuation. A cubic rim emphasizes silhouettes. Attach Outline.gdshader as the next pass for a 2.5 cm inverted hull. Check hard edges and seams on final meshes. The dashboard Art & shaders tab records visual review independently of project settings.
+Form builds rounded armor hulls and caches materials. Toon.gdshader controls highlights and rim lighting. Outline.gdshader expands selected meshes in local space. Island groups foliage by mesh and material into MultiMesh batches. Nearby foliage bends down to preserve the player silhouette. Cay.gdshader colors the island using procedural noise and time-varying surf.
+
+## Smoke test
+
+After importing the project, run `godot --headless --path game --fixed-fps 60 --quit-after 430 res://Smoke.tscn` from the repository root. Check for PASS and no assertion errors. The test checks automatic attacks, camera and HUD toggles, damage, hitstop recovery and the island boundary.
 
 ## Screen guide
 
@@ -78,3 +97,4 @@ Search source and design notes together.
 <img src="docs/mobile.png" width="330" alt="Narrow screen explorer">
 
 On narrow screens the explorer stacks above the code. Scroll the tab strip horizontally.
+

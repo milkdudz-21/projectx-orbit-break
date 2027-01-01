@@ -17,4 +17,5 @@ func shoot():
 	get_tree().current_scene.add_child(bolt)
 	bolt.global_transform = global_transform
 	bolt.weapon = weapon
+	bolt.origin = get_parent().global_position
 	Events.fx.emit("flash", global_position, 0.08)
