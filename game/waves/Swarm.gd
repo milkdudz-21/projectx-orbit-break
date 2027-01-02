@@ -49,7 +49,7 @@ func setup(player,crew):
 func start():
 	active=true
 	Events.swarm=foes
-	actor.collision_mask=1
+	actor.collision_mask &= ~2
 	actor.position=Vector3.ZERO
 	notice="Survive until the Crown falls"
 	notice_time=3.

@@ -2,7 +2,7 @@
 
 ![Astro and Ren at Sunspore Cay](docs/action.png)
 
-Astro sweeps a cyan energy blade while Ren fires from the shoulder mount. In v0.4.0, press Enter at Sunspore Cay to start a 20-minute survival run. Defeat the Crown to win.
+Astro sweeps a cyan energy blade while Ren fires from the shoulder mount. In v0.4.1, press Enter at Sunspore Cay to start a 20-minute survival run. Defeat the Crown to win.
 
 Open [dashboard.html](dashboard.html) directly in a modern browser. Download the raw file first if you are viewing this on GitHub. All HTML, CSS, JavaScript, illustrations and source listings are inline. No server, build, package installation or account is required.
 
@@ -47,6 +47,16 @@ Press F for a closer view and H to hide the interface. Ren blinks and turns inde
 ![Automatic weapons at wider zoom](docs/auto.png)
 
 This wider view shows both automatic attacks enabled. Scroll to change the camera distance. Floating numbers show damage, with impulses on contact. The cyan pulse and melee use separate resources. Audio hooks are exposed through Events.fx. No sound bank ships with this version.
+
+## Shoreline movement
+
+![Rigid mushrooms at the waterline](docs/mushroom.png)
+
+Large mushrooms block Astro while flowers, grass and the smallest mushrooms remain passable. A turquoise silhouette shows the parts of the crew behind the cap.
+
+![Rock collision on the coast](docs/rocks.png)
+
+Astro slides around fixed shoreline pillars. The scenery collision layer applies to the player in both modes. Enemies, shots and rolling abilities keep the existing movement rules. To repeat the collision checks, run `godot --headless --path game --fixed-fps 60 --quit-after 300 res://ShoreTest.tscn` after importing and check for SHORE PASS without assertion errors.
 
 ## Giant Bowling Ball
 
@@ -127,7 +137,7 @@ The original dashboard retains earlier planning numbers. Use these rules and the
 
 Range builds an ACES environment with 4× MSAA, SSAO, bloom and a shadow-casting key at (−53°, −38°, 0°). The default 42° camera looks at a point 0.94 m above the player from offset (0, 12.25, 10.8). The close-up looks at 1.62 m from offset (0, 2.6, 7.15).
 
-Form builds rounded armor hulls and caches materials. Toon.gdshader controls highlights and rim lighting. Outline.gdshader expands selected meshes in local space. Island groups foliage by mesh and material into MultiMesh batches. Nearby foliage bends down to preserve the player silhouette. Cay.gdshader colors the island using procedural noise and time-varying surf.
+Form builds rounded armor hulls and caches materials. Toon.gdshader controls highlights and rim lighting. Outline.gdshader expands selected meshes in local space. Island groups foliage by mesh and material into MultiMesh batches. The island uses fixed geometry. A stencil pass marks visible pilot pixels so only hidden portions receive a turquoise silhouette. Cay.gdshader colors the island using procedural noise and time-varying surf.
 
 ## Smoke test
 
@@ -166,6 +176,7 @@ Search source and design notes together.
 <img src="docs/mobile.png" width="330" alt="Narrow screen explorer">
 
 On narrow screens the explorer stacks above the code. Scroll the tab strip horizontally.
+
 
 
 

@@ -3,15 +3,27 @@ var rng=RandomNumberGenerator.new()
 
 func randf2(a,b):return rng.randf_range(a,b)
 
-func clear_view(point):
-	for mat in paints.values():
-		mat.set_shader_parameter("focus",Vector2(point.x,point.z))
+# Independent of the instanced render meshes. Keep aiming rays on layer 1.
+const SCENERY_LAYER=8
+var obstacles=StaticBody3D.new()
+
+func obstacle(center:Vector3,radius:float,height:float):
+	var shape=CylinderShape3D.new()
+	shape.radius=radius
+	shape.height=height
+	var node=CollisionShape3D.new()
+	node.shape=shape
+	center.y=height*.5
+	mount(obstacles,node,center)
 
 func _ready():
 	var small=SphereMesh.new()
 	small.radial_segments=9
 	small.rings=5
 	library.egg=small
+	obstacles.collision_layer=SCENERY_LAYER
+	obstacles.collision_mask=0
+	add_child(obstacles)
 	rng.seed=806
 	var ground=mount(self,StaticBody3D.new())
 	collider(ground,Vector3(100,1,100),-.5)
@@ -53,6 +65,7 @@ func _ready():
 				var h=randf2(1.2,3.8)
 				var x=randf2(-.4,.9)
 				var z=(j-1)*1.14
+				obstacle(root.to_global(Vector3(x,0,z)),.93,h+.18)
 				tube(root,"53446b",x,h*.5,z,1.95,h,1.84,.77,0,6)
 				tube(root,"76668a",x,h-.16,z,1.6,.41,1.54,.93,0,6)
 				tube(root,"64bd60",x,h+.09,z,1.53,.18,1.53,.88,0,6)
@@ -69,8 +82,6 @@ func _ready():
 			else:
 				tube(self,["ffc277","de8645","ffe3a4"][j%3],x+randf2(-.39,.39),.014,z+randf2(-.41,.41),s*1.5,s*.45,s,.7,0,6)
 	batch_static()
-	for mat in paints.values():
-		mat.set_shader_parameter("foliage",true)
 	var pollen=GPUParticles3D.new()
 	pollen.amount=115
 	pollen.lifetime=7.
@@ -124,6 +135,10 @@ func spore(pos,s=1.):
 		var root=mount(self,Node3D.new(),pos+Vector3(.52*i,0,.45*(i%2)))
 		root.rotation.z=[.22,-.14,-.32][i]
 		root.scale=Vector3.ONE*[1.,.67,.38][i]*s
+		var size_factor=root.scale.x
+		# Center the footprint beneath the tilted cap, including the stem.
+		if size_factor>=.5:
+			obstacle(root.to_global(Vector3(0,1.55,0)),.85*size_factor,2.36*size_factor)
 		tube(root,"ffe2a2",0,.85,0,.36,1.96,.36,.59)
 		ball(root,"ffbe67",0,1.71,0,1.82,.52,1.82)
 		ball(root,"ff3562",0,1.94,0,1.96,.91,1.96)

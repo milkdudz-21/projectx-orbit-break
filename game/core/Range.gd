@@ -57,8 +57,13 @@ func _ready():
 	mount(self,player)
 	player.rotation.y=PI-.4
 	player.collision_layer=4
-	player.collision_mask=3
-	collider(player,Vector3(1.48,1.8,1.18),.91)
+	player.collision_mask=3 | island.SCENERY_LAYER
+	# A circular footprint can turn flush against a wall without snagging.
+	var hull=CollisionShape3D.new()
+	hull.shape=CylinderShape3D.new()
+	hull.shape.radius=.78
+	hull.shape.height=1.8
+	mount(player,hull,Vector3.UP*.91)
 	var blade=Melee.new()
 	blade.weapon=preload("res://data/Cleave.tres")
 	mount(player,blade)
@@ -137,7 +142,6 @@ func _unhandled_input(event):
 				Input.mouse_mode=Input.MOUSE_MODE_HIDDEN if hud.visible_hud else Input.MOUSE_MODE_VISIBLE
 
 func frame_camera():
-	island.clear_view(player.position)
 	var center=player.position+Vector3.UP*(1.62 if closeup else .94)
 	camera.position=center+(Vector3(0,2.6,7.15) if closeup else Vector3(0,12.25,10.8))*zoom
 	camera.look_at(center)

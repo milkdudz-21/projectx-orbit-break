@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- Removed shader deformation from mushrooms, rocks and foliage.
+- Added solid large mushrooms and cliff pillars for the player, with a round sliding footprint in training and survival.
+- Added a stencil silhouette for obstructed pilots and a shoreline collision regression test.
+
 ## 0.4.0
 
 - Equipped Astro with Giant Bowling Ball, including physical rebounds, impact sparks and one hit per target life per ball.
@@ -27,6 +33,7 @@
 - Added the standalone five-tab developer dashboard with search, source copying, tuning simulations and browser-local tracking.
 - Added the Phase 1 Godot Forward+ range, dual controls, independent aim, configurable weapons, feedback events and shaders.
 - Documented controls, rendering, architecture and future phase proposals with screenshots.
+
 
 
 

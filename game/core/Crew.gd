@@ -89,6 +89,14 @@ func build(player,frog):
 	for k in 3:
 		tube(cannon,ICE if k==1 else STEEL,0,0,-.65-k*.12,.44,.13,.44,1.,1.3 if k==1 else 0.).rotation.x=PI/2
 	ball(cannon,ICE,0,0,-.96,.27,.27,.08,2.)
+	# Only the pilots write the visibility mask. Keep the training targets separate.
+	var locator=ShaderMaterial.new()
+	locator.shader=preload("res://shaders/Locator.gdshader")
+	for material in paints.values():
+		material.shader=preload("res://shaders/Pilot.gdshader")
+		if material.next_pass:material.next_pass.next_pass=locator
+		else:material.next_pass=locator
+	paints.clear()
 	Events.fx.connect(cue)
 
 func cue(kind,pos,_v):
