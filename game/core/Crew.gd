@@ -94,7 +94,7 @@ func build(player,frog):
 func cue(kind,pos,_v):
 	if kind=="slash": swing=.34
 	if kind=="flash": recoil=.1
-	if kind=="damage":
+	if kind=="damage" and not Events.swarm:
 		for unit in get_tree().get_nodes_in_group("targets"):
 			if unit.global_position.distance_to(pos)<.1:
 				unit.set_meta("bounce",.24)
@@ -147,6 +147,7 @@ func _process(dt):
 		var f=1.-swing/.34
 		torso.rotation.y=sin(f*PI)*1.35
 		sword.rotation=Vector3(.05,-1.+sin(f*PI)*1.55,1.35)
+	if Events.swarm:return
 	for unit in get_tree().get_nodes_in_group("targets"):
 		var body=unit.get_meta("body")
 		var hit=maxf(0.,unit.get_meta("bounce")-dt)

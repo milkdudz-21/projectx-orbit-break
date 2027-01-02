@@ -9,10 +9,14 @@ var camera=Camera3D.new()
 var hud=preload("res://core/Overlay.gd").new()
 var crew=preload("res://core/Crew.gd").new()
 var shake=0.
-var stopping=false
+var stop_left:=0.
 var zoom=1.
 var closeup=false
 var island=preload("res://core/Island.gd").new()
+var swarm=preload("res://waves/Swarm.gd").new()
+var gun
+var end_state:=""
+
 var frog
 
 
@@ -60,7 +64,7 @@ func _ready():
 	frog=mount(socket,Ren.new())
 	mount(player,crew)
 	crew.build(player,frog)
-	var gun=Shooter.new()
+	gun=Shooter.new()
 	gun.weapon=preload("res://data/Pulse.tres")
 	mount(frog,gun,Vector3(.42,.06,-1.53))
 	ring(player,ICE,.034,1.31,.025,1.)
@@ -74,13 +78,46 @@ func _ready():
 		mount(self,dummy,Vector3(point.x,0,point.y))
 		collider(dummy,Vector3(1.54,2.55,1.54),1.29)
 		crew.creature(dummy,dummy.get_index()%3)
+	add_child(swarm)
+	swarm.setup(player,crew)
+	swarm.ended.connect(finish_run)
+	hud.swarm=swarm
 	add_child(hud)
+	add_child(preload("res://combat/Feedback.gd").new())
 	Events.fx.connect(feedback)
 	var controls=preload("res://actors/InputRouter.gd").new()
 	controls.name="InputRouter"
 	add_child(controls)
 	Input.mouse_mode=Input.MOUSE_MODE_HIDDEN
 	frame_camera()
+	if Events.start_survival:
+		Events.start_survival=false
+		start_run()
+
+func start_run():
+	if swarm.active or end_state!="":return
+	for dummy in get_tree().get_nodes_in_group("targets"):
+		dummy.collision_layer=0
+		dummy.remove_from_group("targets")
+		dummy.queue_free()
+	gun.bolts.clear_active()
+	closeup=false
+	zoom=1.28
+	hud.visible_hud=true
+	Input.mouse_mode=Input.MOUSE_MODE_HIDDEN
+	swarm.start()
+	frame_camera()
+
+func finish_run(won):
+	end_state="Cay secured" if won else "Hull breached"
+	hud.message=end_state
+	get_tree().paused=true
+	hud.queue_redraw()
+
+func _input(event):
+	if not event is InputEventKey or not event.pressed or event.echo:return
+	if event.keycode==KEY_ENTER and not get_tree().paused:
+		start_run()
 
 func _unhandled_input(event):
 	if event is InputEventMouseButton and event.pressed:
@@ -101,82 +138,22 @@ func frame_camera():
 	camera.h_offset=randf_range(-shake,shake)
 
 func _process(dt):
+	if stop_left>0.:
+		stop_left-=dt/Engine.time_scale
+		if stop_left<=0.:
+			Engine.time_scale=1.
+			shake=.16
 	shake=maxf(0.,shake-dt)
 	frame_camera()
 
-func burst(pos,color,count):
-	for i in count:
-		var axis=Vector3(randf_range(-1.,1.),randf_range(-.3,1.),randf_range(-1.,1.)).normalized()
-		var spark=ball(self,color,pos.x,pos.y,pos.z,.09,.09,.5,2.)
-		spark.look_at(pos+axis)
-		var tw=create_tween().set_parallel()
-		tw.tween_property(spark,"position",pos+axis*randf_range(.46,1.54),.23).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(spark,"scale",Vector3.ONE*.001,.24)
-		tw.chain().tween_callback(spark.queue_free)
-
-func slash_arc(root,r,width,color,glow):
-	var st=SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in 56:
-		for k in [0,1,2,1,3,2]:
-			var f=(i+(k&1))/56.
-			var a=deg_to_rad(-75.+f*150.)
-			var radius=r-width*(k>>1)*sin(f*PI)
-			st.set_normal(Vector3.UP)
-			st.add_vertex(Vector3(sin(a)*radius,f*.8,-cos(a)*radius))
-	var mat=StandardMaterial3D.new()
-	mat.cull_mode=BaseMaterial3D.CULL_DISABLED
-	mat.emission_enabled=true
-	mat.emission=Color(color)
-	mat.emission_energy_multiplier=glow
-	mat.albedo_color=Color(color)
-	var mesh=MeshInstance3D.new()
-	mesh.mesh=st.commit()
-	mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if r>4.:mesh.position.y=.027
-	mesh.material_override=mat
-	root.add_child(mesh)
-
 func feedback(kind,pos,value):
 	match kind:
+		"hurt":
+			shake=.19
 		"stop":
-			if stopping:return
-			stopping=true
+			if stop_left>0.:return
+			stop_left=value
 			Engine.time_scale=.05
-			await get_tree().create_timer(value,true,false,true).timeout
-			Engine.time_scale=1.
-			stopping=false
-			shake=.16
-		"damage":
-			var label=mount(self,Label3D.new(),pos+Vector3.UP*2.35)
-			label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-			label.no_depth_test=true
-			label.text=str(int(value))
-			label.modulate=Color("ffeb65") if value>10 else Color.WHITE
-			label.outline_size=13
-			label.pixel_size=.018
-			var tw=create_tween()
-			tw.tween_property(label,"position:y",3.24,.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-			tw.tween_property(label,"modulate:a",0.,.15)
-			tw.tween_callback(label.queue_free)
-			burst(pos+Vector3.UP*1.25,"ffb32e",10)
-		"flash","impact":
-			var spark=ball(self,"ffef94",pos.x,pos.y,pos.z,.54,.54,.54,4.)
-			var tw=create_tween()
-			tw.tween_property(spark,"scale",Vector3.ONE*.01,.09)
-			tw.tween_callback(spark.queue_free)
-			burst(pos,ICE,6)
-		"slash":
-			var trail=mount(self,Node3D.new(),pos+Vector3.UP*.7)
-			trail.rotation.y=value
-			slash_arc(trail,4.,.72,"17caff",1.2)
-			slash_arc(trail,4.04,.21,"a8ffff",2.6)
-			slash_arc(trail,3.14,.11,ICE,1.8)
-			var tw=create_tween()
-			trail.scale=Vector3.ONE*.69
-			tw.tween_property(trail,"scale",Vector3.ONE,.095)
-			tw.tween_property(trail,"scale",Vector3(1.06,.01,1.06),.095)
-			tw.tween_callback(trail.queue_free)
 
 func _exit_tree():
 	Engine.time_scale=1.

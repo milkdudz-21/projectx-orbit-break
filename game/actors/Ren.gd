@@ -7,7 +7,11 @@ func track(cursor: Vector2, auto: bool):
 	var point := global_position
 	if auto:
 		var best := INF
-		for target in get_tree().get_nodes_in_group("targets"):
+		var pool=Events.swarm
+		var units=pool.slots if pool else get_tree().get_nodes_in_group("targets")
+		for i in (pool.count if pool else units.size()):
+			var target=units[i]
+			if pool and target.hp<=0:continue
 			var d := global_position.distance_squared_to(target.global_position)
 			if d < best:
 				best = d

@@ -15,7 +15,11 @@ func sweep():
 	remaining = weapon.interval
 	Events.fx.emit("slash", global_position, global_rotation.y)
 	var hit := false
-	for target in get_tree().get_nodes_in_group("targets"):
+	var pool=Events.swarm
+	var units=pool.slots if pool else get_tree().get_nodes_in_group("targets")
+	for i in (pool.count if pool else units.size()):
+		var target=units[i]
+		if pool and target.hp<=0:continue
 		var offset: Vector3 = target.global_position - global_position
 		offset.y = 0
 		if offset.length() > weapon.reach:

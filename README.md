@@ -2,7 +2,7 @@
 
 ![Astro and Ren at Sunspore Cay](docs/action.png)
 
-Astro sweeps a cyan energy blade while Ren fires from the shoulder mount. The v0.2.0 vertical slice is a playable combat range on Sunspore Cay.
+Astro sweeps a cyan energy blade while Ren fires from the shoulder mount. In v0.3.0, press Enter at Sunspore Cay to start a 20-minute survival run. Defeat the Crown to win.
 
 Open [dashboard.html](dashboard.html) directly in a modern browser. Download the raw file first if you are viewing this on GitHub. All HTML, CSS, JavaScript, illustrations and source listings are inline. No server, build, package installation or account is required.
 
@@ -17,7 +17,7 @@ The explorer groups source by responsibility. Select a file to inspect its role 
 - Simulate gold spending, unlock parents before children, and equip up to three perks per item. The progression reset affects only the simulated plan.
 - Check review tasks and track phase completion separately. Use New entry for a prompt, script, bug or note. Changes save automatically to localStorage in the current browser. Moving the file, clearing site data or using private browsing can make entries unavailable. Copy important text to a separate backup. Entries stay out of the repository.
 
-## Play the training range
+## Play training or survival
 
 Import [game/project.godot](game/project.godot) in Godot 4.5.1 with Forward+ support. Press F5 to run. For desktop builds install matching export templates, add a desktop preset under Project → Export and choose Export Project.
 
@@ -28,6 +28,10 @@ Import [game/project.godot](game/project.godot) in Godot 4.5.1 with Forward+ sup
 | Toggle automatic cleave | Q |
 | Aim Ren and fire | Move pointer, hold right mouse |
 | Toggle nearest-target aim and fire | E |
+| Start survival in training | Enter |
+| Pause or resume survival | P or Escape |
+| Restart from pause or results | R |
+| Return to training from pause or results | T |
 | Zoom | Mouse wheel |
 | Switch between gameplay and close-up | F |
 | Show or hide HUD and reticle | H |
@@ -44,19 +48,62 @@ Press F for a closer view and H to hide the interface. Ren blinks and turns inde
 
 This wider view shows both automatic attacks enabled. Scroll to change the camera distance. Floating numbers show damage, with impulses on contact. The cyan pulse and melee use separate resources. Audio hooks are exposed through Events.fx. No sound bank ships with this version.
 
+## Survival rules
+
+The run starts with 120 hull. Press Q and E to automate both weapons, or aim and fire manually. The clock advances in simulation time. Pausing stops it and hitstop briefly slows it.
+
+For elapsed whole minutes m from 0 through 19, the director schedules 60 + 24m enemies per minute at uniform intervals. Each creature gets ceil(base HP × 1.12^m) health. Across the 20 intervals this gives 5,760 regular spawn opportunities. At 20:00 regular spawns stop. Surviving enemies remain until the Crown falls or hull reaches zero.
+
+| Creature | Weight in percent | Base HP | Speed in m/s | Contact damage |
+|---|---:|---:|---:|---:|
+| Pink | 100 − 4m | 4 | 1.54 | 4 |
+| Violet | 3m | 6 | 2.32 | 5 |
+| Orange | m | 9 | 1.19 | 6 |
+
+Every ten defeats restore 6 hull. Each boss restores another 30. Taking damage grants 1.05 seconds of protection. A boss deals 13 on contact and 22 with its delayed pulse. Move beyond the warning ring within 1.22 seconds. Mid-bosses use 136 base HP and a 3.45 m pulse. The Crown uses 245 base HP and a 4.6 m pulse. Boss health scales at arrival.
+
+The following captures use staged encounter times to illustrate the game screens.
+
+![Survival](docs/survival.png)
+
+During survival, the HUD reports run time, defeats, hull, cooldowns, wave and active enemies.
+
+![Mid-boss](docs/midboss.png)
+
+Thorn Regent arrives at 05:00, Violet Marshal at 10:00 and Ember Prince at 15:00. The red ring marks the pulse radius.
+
+![Final encounter](docs/final.png)
+
+At 20:00 the Crown of the Cay appears. Its health bar takes priority over any remaining mid-bosses.
+
+![Pause](docs/pause.png)
+
+Pause to resume, restart the run or return to the practice targets.
+
+![Defeat](docs/defeat.png)
+
+Hull depletion ends the current run.
+
+![Victory](docs/victory.png)
+
+Defeating the Crown secures the island. Either result screen accepts R or T.
+
 ## Source map
 
 | Folder | Responsibility |
 |---|---|
 | game/actors | InputRouter, Astro movement, Melee and Ren aim |
-| game/combat | Shooter, Bolt ray sweep and Target impulse handling |
+| game/combat | Shooter, pooled Bolt sweeps, training Target and reusable Feedback effects |
 | game/core | Events bus, Range assembly, Form geometry, Crew animation, Island scenery and Overlay HUD |
 | game/data | Weapon Resource and Cleave and Pulse configurations |
-| game/scenes | Range and Bolt scenes |
-| game/shaders | Toon material, outline pass and Cay shore and water shader |
+| game/scenes | Range, Enemy and Bolt scenes |
+| game/shaders | Toon material, outline pass and Cay and Swarm shaders |
+| game/waves | Pool, Director, Enemy, Swarm, Flock and restart checks |
 | docs | Screen captures |
 
-InputRouter emits move, aim, swing and fire in order each physics tick. The actor and weapon components subscribe independently. The muzzle creates Bolt instances. Target reports strikes through Events.fx to Range. The prototype uses direct target scans and instantiation. Pooling, wave scheduling, automatic abilities and the JSON hub remain future game phases. Their dashboard values are design proposals.
+InputRouter emits move, aim, swing and fire in order each physics tick. The actor and weapon components subscribe independently. The muzzle borrows from 512 reusable bolts. The director and swarm share a fixed pool of 512 ordinary enemies and four reserved boss slots. Saturated ordinary spawns are counted and skipped, without backlog. Pool returns swap the last live slot into the released index. A spatial grid limits neighbor work and two MultiMeshes draw the enemies. Damage text and sparks have fixed budgets of 36 and 192 respectively. The game still makes transient engine calls, including ray query results. Performance depends on hardware and scene load.
+
+The original dashboard retains earlier planning numbers. Use these rules and the current game source for Phase 2. Automatic abilities and JSON meta-progression remain future phases.
 
 ## Forward+ setup
 
@@ -67,6 +114,8 @@ Form builds rounded armor hulls and caches materials. Toon.gdshader controls hig
 ## Smoke test
 
 After importing the project, run `godot --headless --path game --fixed-fps 60 --quit-after 430 res://Smoke.tscn` from the repository root. Check for PASS and no assertion errors. The test checks automatic attacks, camera and HUD toggles, damage, hitstop recovery and the island boundary.
+
+Run `godot --headless --path game --fixed-fps 60 --quit-after 460 res://WaveTest.tscn` for Phase 2. Check for WAVE PASS. The test checks 72,000 scheduler ticks, catch-up and saturation, simultaneous enemies and bolts, reuse, victory, pause, retry, defeat and training. Its headless tick measurement excludes GPU rendering.
 
 ## Screen guide
 
@@ -97,4 +146,5 @@ Search source and design notes together.
 <img src="docs/mobile.png" width="330" alt="Narrow screen explorer">
 
 On narrow screens the explorer stacks above the code. Scroll the tab strip horizontally.
+
 
