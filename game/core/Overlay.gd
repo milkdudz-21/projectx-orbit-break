@@ -1,4 +1,5 @@
 extends Control
+var racks=[]
 var swarm
 var message:=""
 var mode=0
@@ -71,6 +72,7 @@ func _draw():
 		text_at(x+13,y+22,["Q    CLEAVE","E    PULSE"][i],14,color)
 		text_at(x+13,y+42,["LMB","RMB"][i]+"    /    "+("AUTO" if mode&(1<<i) else "MANUAL"),12,Color.WHITE)
 		draw_rect(Rect2(x,y+54,165*(1.-[slash/.65,shot/.12][i]),3),color)
+	draw_abilities(y)
 	if message!="":
 		draw_rect(Rect2(Vector2.ZERO,size_px),Color("10142c9e"))
 		var p=size_px*.5-Vector2(210,93)
@@ -85,6 +87,30 @@ func _draw():
 	draw_arc(c,11,0,TAU,30,ink,4,true)
 	draw_arc(c,11,0,TAU,30,mint,2,true)
 	draw_circle(c,2.5,Color.WHITE)
+
+func draw_abilities(y):
+	var x=392
+	var width=240
+	var next_title="No ability equipped"
+	var next_time=INF
+	tag(Vector2(x,y),width,57)
+	for j in racks.size():
+		var rack=racks[j]
+		var start=x+12+110*j
+		text_at(start,y+18,rack.pilot.to_upper(),11,gold if j==0 else mint)
+		for i in 4:
+			var left=start+24*i
+			var def=rack.slots[i]
+			draw_rect(Rect2(left,y+24,20,5),Color("494965"))
+			if not def:continue
+			var timer=rack.timers[i]
+			draw_rect(Rect2(left,y+24,20,5),Color(def.color,.28))
+			draw_rect(Rect2(left,y+24,20*clampf(1.-timer/def.cooldown,0.,1.),5),def.color)
+			if timer<next_time:
+				next_time=timer
+				next_title=def.title
+	text_at(x+12,y+46,next_title.left(22),13,Color.WHITE)
+	if next_time<INF:text_at(x+width-52,y+46,"%.1fs"%next_time,13,mint)
 
 func time_label():
 	var s=int(swarm.director.elapsed)

@@ -112,7 +112,7 @@ func pulse(unit,dt):
 func retire_dead():
 	for i in range(foes.count-1,-1,-1):
 		var unit=foes.slots[i]
-		if unit.hp>0:continue
+		if unit.hp>0 or unit.airborne>0.:continue
 		kills+=1
 		if kills%10==0:hp=mini(120,hp+6)
 		if unit.is_boss:
@@ -153,6 +153,16 @@ func _physics_process(dt):
 		toward.y=0.
 		var dist=toward.length()
 		var dir=toward/maxf(.001,dist)
+		if u.airborne>0.:
+			u.tick_impact(dt)
+			u.hurt=u.airborne*.65
+			if u.is_boss:
+				royalty.draw_unit(royal,u)
+				royal+=1
+			else:
+				crowd.draw_unit(ordinary,u)
+				ordinary+=1
+			continue
 		u.heading=atan2(-dir.x,-dir.z)
 		u.phase+=dt*5.
 		u.hurt=maxf(0.,u.hurt-dt)

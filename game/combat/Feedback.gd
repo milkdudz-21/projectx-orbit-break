@@ -76,6 +76,14 @@ func burst(pos,material,count):
 
 func cue(kind,pos,value):
 	match kind:
+		"roll":
+			burst(pos,cyan,2)
+		"expire":
+			burst(pos,cyan,18)
+		"cast":
+			burst(pos+Vector3.UP,gold,8)
+		"bowl_hit":
+			if budget<=5:burst(pos,cyan,6)
 		"nova":
 			blast.position=pos+Vector3.UP*.15
 			blast.scale=Vector3.ONE
@@ -157,5 +165,3 @@ func slash_arc(root,r,width,color,glow):
 	if r>4.:mesh.position.y=.027
 	mesh.material_override=mat
 	root.add_child(mesh)
-
-

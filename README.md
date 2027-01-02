@@ -2,7 +2,7 @@
 
 ![Astro and Ren at Sunspore Cay](docs/action.png)
 
-Astro sweeps a cyan energy blade while Ren fires from the shoulder mount. In v0.3.0, press Enter at Sunspore Cay to start a 20-minute survival run. Defeat the Crown to win.
+Astro sweeps a cyan energy blade while Ren fires from the shoulder mount. In v0.4.0, press Enter at Sunspore Cay to start a 20-minute survival run. Defeat the Crown to win.
 
 Open [dashboard.html](dashboard.html) directly in a modern browser. Download the raw file first if you are viewing this on GitHub. All HTML, CSS, JavaScript, illustrations and source listings are inline. No server, build, package installation or account is required.
 
@@ -48,6 +48,23 @@ Press F for a closer view and H to hide the interface. Ren blinks and turns inde
 
 This wider view shows both automatic attacks enabled. Scroll to change the camera distance. Floating numbers show damage, with impulses on contact. The cyan pulse and melee use separate resources. Audio hooks are exposed through Events.fx. No sound bank ships with this version.
 
+## Giant Bowling Ball
+
+![Astro rolls the ball through a training target](docs/bowling.png)
+
+Astro launches the striped ball after three seconds and every nine seconds thereafter. Move to orient the mech before launch. Abilities run alongside manual and automated weapons in both training and survival. The four segments per pilot track individual cooldowns. The caption names the next ability to fire. Enter resets active balls and cooldowns for a fresh run.
+
+Each pooled RigidBody3D weighs 180 kg, has a 1.6 m radius and receives a 2,520 N·s impulse for 14 m/s initial speed. Spin starts at 8.75 rad/s. The ball rebounds from the rim and retires after five simulation seconds. A swept capsule detects the entire path between physics ticks. A hit deals 120 damage and a 45 N·s central impulse once per target life per cast sphere. Enemies briefly switch from steering to rigid-body motion, including on lethal impacts.
+
+### Make an ability in the inspector
+
+1. Duplicate game/abilities/Bowling.tres or create an Ability resource in Godot.
+2. Choose Roll for one or more rolling spheres, or Shockwave for a radial impulse. Edit the title, cooldown, initial delay, damage, radius and knockback. Roll also exposes mass, speed, tint, lifetime, count and spread. Use count 3 and spread 40 for a fan, or spread 360 for an evenly spaced ring.
+3. Assign the saved resource to one of four slots in game/abilities/Astro.tres or game/abilities/Ren.tres. Astro follows the chassis. Ren uses the independent turret direction. Ren starts with no equipped abilities.
+4. Run the scene. Each slot has an independent clock even when slots share a resource. The 16-ball pool reserves a whole volley before launching. A full pool delays a volley by 100 ms without spending the cooldown.
+
+New variants of these two patterns require only resources. A new motion or targeting pattern requires a corresponding implementation in AbilitySystem. The default loadout is edited in Godot. The in-game upgrade hub belongs to Phase 4.
+
 ## Survival rules
 
 The run starts with 120 hull. Press Q and E to automate both weapons, or aim and fire manually. The clock advances in simulation time. Pausing stops it and hitstop briefly slows it.
@@ -92,18 +109,19 @@ Defeating the Crown secures the island. Either result screen accepts R or T.
 
 | Folder | Responsibility |
 |---|---|
+| game/abilities | Resource schemas, loadouts, cooldown racks, sphere pool and impulse logic |
 | game/actors | InputRouter, Astro movement, Melee and Ren aim |
 | game/combat | Shooter, pooled Bolt sweeps, training Target and reusable Feedback effects |
 | game/core | Events bus, Range assembly, Form geometry, Crew animation, Island scenery and Overlay HUD |
 | game/data | Weapon Resource and Cleave and Pulse configurations |
-| game/scenes | Range, Enemy and Bolt scenes |
-| game/shaders | Toon material, outline pass and Cay and Swarm shaders |
+| game/scenes | Range, Enemy, Ball and Bolt scenes |
+| game/shaders | Toon material, outline pass and Cay, Swarm and Bowling shaders |
 | game/waves | Pool, Director, Enemy, Swarm, Flock and restart checks |
 | docs | Screen captures |
 
 InputRouter emits move, aim, swing and fire in order each physics tick. The actor and weapon components subscribe independently. The muzzle borrows from 512 reusable bolts. The director and swarm share a fixed pool of 512 ordinary enemies and four reserved boss slots. Saturated ordinary spawns are counted and skipped, without backlog. Pool returns swap the last live slot into the released index. A spatial grid limits neighbor work and two MultiMeshes draw the enemies. Damage text and sparks have fixed budgets of 36 and 192 respectively. The game still makes transient engine calls, including ray query results. Performance depends on hardware and scene load.
 
-The original dashboard retains earlier planning numbers. Use these rules and the current game source for Phase 2. Automatic abilities and JSON meta-progression remain future phases.
+The original dashboard retains earlier planning numbers. Use these rules and the game source for current behavior. JSON meta-progression remains a future phase.
 
 ## Forward+ setup
 
@@ -116,6 +134,8 @@ Form builds rounded armor hulls and caches materials. Toon.gdshader controls hig
 After importing the project, run `godot --headless --path game --fixed-fps 60 --quit-after 430 res://Smoke.tscn` from the repository root. Check for PASS and no assertion errors. The test checks automatic attacks, camera and HUD toggles, damage, hitstop recovery and the island boundary.
 
 Run `godot --headless --path game --fixed-fps 60 --quit-after 460 res://WaveTest.tscn` for Phase 2. Check for WAVE PASS. The test checks 72,000 scheduler ticks, catch-up and saturation, simultaneous enemies and bolts, reuse, victory, pause, retry, defeat and training. Its headless tick measurement excludes GPU rendering.
+
+Run `godot --headless --path game --fixed-fps 60 --quit-after 1200 res://AbilityTest.tscn` for Phase 3. Check for ABILITY PASS. It covers launch velocity, spin, cooldowns, simultaneous weapons and eight slots, collision sweeps, re-entry, pooled identities, a 512-body shockwave and exhausted pool handling.
 
 ## Screen guide
 
@@ -146,5 +166,6 @@ Search source and design notes together.
 <img src="docs/mobile.png" width="330" alt="Narrow screen explorer">
 
 On narrow screens the explorer stacks above the code. Scroll the tab strip horizontally.
+
 
 

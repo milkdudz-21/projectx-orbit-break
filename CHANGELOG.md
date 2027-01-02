@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Equipped Astro with Giant Bowling Ball, including physical rebounds, impact sparks and one hit per target life per ball.
+- Added four timed slots per pilot, data-configured rolling volleys and radial shockwaves, cooldown bars and 16 reusable spheres.
+- Added rigid-body reactions for pooled enemies and a headless physics regression test.
+- Refreshed gameplay captures and left the original dashboard intact.
+
 ## 0.3.0
 
 - Added Enter-to-start survival, 20 escalating minutes, three regular tiers, three mid-bosses and a final encounter.
@@ -20,5 +27,6 @@
 - Added the standalone five-tab developer dashboard with search, source copying, tuning simulations and browser-local tracking.
 - Added the Phase 1 Godot Forward+ range, dual controls, independent aim, configurable weapons, feedback events and shaders.
 - Documented controls, rendering, architecture and future phase proposals with screenshots.
+
 
 

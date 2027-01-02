@@ -14,6 +14,7 @@ var zoom=1.
 var closeup=false
 var island=preload("res://core/Island.gd").new()
 var swarm=preload("res://waves/Swarm.gd").new()
+var abilities=preload("res://abilities/AbilitySystem.gd").new()
 var gun
 var end_state:=""
 
@@ -55,6 +56,7 @@ func _ready():
 	add_child(island)
 	mount(self,player)
 	player.rotation.y=PI-.4
+	player.collision_layer=4
 	player.collision_mask=3
 	collider(player,Vector3(1.48,1.8,1.18),.91)
 	var blade=Melee.new()
@@ -88,6 +90,9 @@ func _ready():
 	var controls=preload("res://actors/InputRouter.gd").new()
 	controls.name="InputRouter"
 	add_child(controls)
+	add_child(abilities)
+	abilities.setup(player,frog)
+	hud.racks=abilities.racks
 	Input.mouse_mode=Input.MOUSE_MODE_HIDDEN
 	frame_camera()
 	if Events.start_survival:
@@ -101,6 +106,7 @@ func start_run():
 		dummy.remove_from_group("targets")
 		dummy.queue_free()
 	gun.bolts.clear_active()
+	abilities.reset()
 	closeup=false
 	zoom=1.28
 	hud.visible_hud=true
@@ -148,6 +154,8 @@ func _process(dt):
 
 func feedback(kind,pos,value):
 	match kind:
+		"bowl_hit":
+			shake=maxf(shake,.07)
 		"hurt":
 			shake=.19
 		"stop":
